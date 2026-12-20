@@ -1,0 +1,62 @@
+
+// use prisma-8
+
+model User {
+  id          Int          @id @default(autoincrement())
+  name        String
+  email       String       @unique
+  enrollments Enrollment[]
+  submissions Submission[]
+  createdAt   DateTime     @default(now()) @onCreate(now())
+  updatedAt   temporal.UpdatedAt
+}
+
+model Course {
+  id          Int          @id @default(autoincrement())
+  title       String
+  description String?
+  enrollments Enrollment[]
+  assignments Assignment[]
+  createdAt   DateTime     @default(now()) @onCreate(now())
+  updatedAt   temporal.UpdatedAt
+
+  @@index([title])
+}
+
+model Enrollment {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  courseId   Int
+  enrolledAt DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id])
+  course Course @relation(fields: [courseId], references: [id])
+
+  @@unique([userId, courseId])
+  @@index([courseId])
+}
+
+model Assignment {
+  id          Int          @id @default(autoincrement())
+  title       String
+  description String?
+  courseId    Int
+  course      Course       @relation(fields: [courseId], references: [id])
+  submissions Submission[]
+  createdAt   DateTime     @default(now()) @onCreate(now())
+
+  @@index([courseId])
+}
+
+model Submission {
+  id           Int        @id @default(autoincrement())
+  content      String?
+  userId       Int
+  assignmentId Int
+  user         User       @relation(fields: [userId], references: [id])
+  assignment   Assignment @relation(fields: [assignmentId], references: [id])
+  submittedAt  DateTime   @default(now())
+
+  @@unique([userId, assignmentId])
+  @@index([assignmentId])
+}
