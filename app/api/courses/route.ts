@@ -5,7 +5,6 @@ import { db } from "@/lib/db";
 export async function GET() {
   try {
     const courses = await db.orm.public.Course.all();
-
     return NextResponse.json(courses);
   } catch (error) {
     console.error("Error fetching courses:", error);
@@ -63,28 +62,31 @@ export async function PATCH(request: Request) {
       );
     }
 
-    const updatedCourse = await db.orm.public.Course
+    const existingCourse = await db.orm.public.Course
       .where({ id })
-      .updateFirst({ title });
+      .first();
 
-    if (!updatedCourse) {
+    if (!existingCourse) {
       return NextResponse.json(
         { error: "Course not found" },
         { status: 404 }
       );
     }
 
+    await db.orm.public.Course
+      .where({ id })
+      .updateAll({ title });
+
+    const updatedCourse = await db.orm.public.Course
+      .where({ id })
+      .first();
+
     return NextResponse.json(updatedCourse);
   } catch (error) {
     console.error("Error updating course:", error);
 
     return NextResponse.json(
-      {
-        error:
-          error instanceof Error
-            ? error.message
-            : "Unknown database error",
-      },
+      { error: "Could not update course" },
       { status: 500 }
     );
   }
